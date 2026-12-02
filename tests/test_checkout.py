@@ -1,6 +1,6 @@
 import pytest
 
-from katas.checkout import UnknownItemError, total
+from katas.checkout import ReceiptLine, UnknownItemError, receipt_lines, total
 
 PRICES = {"A": 50, "B": 30, "C": 20, "D": 15}
 OFFERS = {"A": (3, 130), "B": (2, 45), "C": (2, 20)}
@@ -53,3 +53,15 @@ def test_buy_one_get_one_free_on_c() -> None:
 
 def test_buy_one_get_one_free_odd_number() -> None:
     assert total(["C", "C", "C"], PRICES, OFFERS) == 40
+
+
+def test_receipt_line_for_single_item_without_offer() -> None:
+    assert receipt_lines(["B"], PRICES, OFFERS) == [ReceiptLine("B", 1, 30, 0)]
+
+
+def test_receipt_line_records_offer_saving() -> None:
+    assert receipt_lines(["A", "A", "A"], PRICES, OFFERS) == [ReceiptLine("A", 3, 150, 20)]
+
+
+def test_receipt_line_price_is_full_price_minus_saving() -> None:
+    assert ReceiptLine("A", 3, 150, 20).price == 130
